@@ -15,10 +15,12 @@ import {
 import {
   BATTERY_MODE_ORDER,
   GameModeId,
+  getCmPer360,
   MODE_DEFINITIONS,
   ParticipantProfile,
   SessionReport,
   StudyBatteryDataset,
+  TrainerSettings,
 } from '../types';
 import {
   exportAllDatasetsJson,
@@ -35,6 +37,7 @@ interface StudyBatteryModalProps {
   nextModeId?: GameModeId;
   completedDataset?: StudyBatteryDataset | null;
   allSavedDatasets: StudyBatteryDataset[];
+  currentSettings: TrainerSettings;
   cloudStatus?: CloudUploadStatus;
   cloudMessage?: string;
   onRetryCloudUpload?: () => void;
@@ -50,6 +53,7 @@ export const StudyBatteryModal: React.FC<StudyBatteryModalProps> = ({
   nextModeId,
   completedDataset,
   allSavedDatasets,
+  currentSettings,
   cloudStatus = 'idle',
   cloudMessage = '',
   onRetryCloudUpload,
@@ -139,9 +143,14 @@ export const StudyBatteryModal: React.FC<StudyBatteryModalProps> = ({
           )}
 
           <div className="panel" style={{ padding: 16, gap: 8, borderColor: 'rgba(255,148,36,0.4)' }}>
-            <span className="kpi-label" style={{ color: '#ffb066' }}>
-              Próximo Modo
-            </span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span className="kpi-label" style={{ color: '#ffb066' }}>
+                Próximo Modo (30s)
+              </span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#8c9cb8' }}>
+                Sens: {currentSettings.sensitivity.toFixed(2)} ({getCmPer360(currentSettings).toFixed(1)} cm/360°)
+              </span>
+            </div>
             <h2 style={{ fontSize: 22, fontWeight: 800 }}>{nextDef.name}</h2>
             <p className="start-subtitle">{nextDef.description}</p>
             <div className="insight-item" style={{ marginTop: 4 }}>

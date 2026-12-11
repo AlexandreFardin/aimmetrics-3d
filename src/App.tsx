@@ -173,7 +173,11 @@ export const App: React.FC = () => {
             setActiveDataset(dataset);
             setBattery({ ...curBattery, reports: updatedReports, currentIndex: nextIdx });
             setBatteryStage('completed');
-            engineRef.current?.updateSettings(curBattery.restoreSettings);
+            engineRef.current?.updateSettings({
+              ...settingsRef.current,
+              mode: curBattery.restoreSettings.mode,
+              duration: curBattery.restoreSettings.duration,
+            });
 
             // Automatic cloud upload to Google Sheets + Drive!
             setCloudStatus('uploading');
@@ -273,8 +277,9 @@ export const App: React.FC = () => {
     const modeId = BATTERY_MODE_ORDER[cur.currentIndex];
     if (!modeId) return;
 
+    // Always use live settingsRef.current so sensitivity/weapon/FOV never reset between modes!
     const modeSettings: TrainerSettings = {
-      ...cur.restoreSettings,
+      ...settingsRef.current,
       mode: modeId,
       duration: cur.durationPerMode,
     };
@@ -386,6 +391,7 @@ export const App: React.FC = () => {
           }
           completedDataset={activeDataset}
           allSavedDatasets={savedDatasets}
+          currentSettings={settings}
           cloudStatus={cloudStatus}
           cloudMessage={cloudMessage}
           onRetryCloudUpload={() => {
@@ -403,11 +409,15 @@ export const App: React.FC = () => {
           }}
           onFinishAndClose={() => {
             if (battery) {
-              engineRef.current?.updateSettings(battery.restoreSettings);
+              engineRef.current?.updateSettings({
+                ...settingsRef.current,
+                mode: battery.restoreSettings.mode,
+                duration: battery.restoreSettings.duration,
+              });
             }
             setBattery(null);
             setBatteryStage('none');
-            setHud((h) => ({ ...h, phase: 'idle', timeRemaining: settings.duration }));
+            setHud((h) => ({ ...h, phase: 'idle', timeRemaining: settingsRef.current.duration }));
           }}
         />
       )}

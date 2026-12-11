@@ -271,12 +271,27 @@ export class AimEngine {
     const canvas = this.renderer.domElement;
     if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
       try {
-        const res = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
+        // Request unadjustedMovement (raw mouse input without OS acceleration) when supported
+        const req = canvas.requestPointerLock as unknown as (
+          opts?: { unadjustedMovement?: boolean }
+        ) => Promise<void> | undefined;
+        const res = req.call(canvas, { unadjustedMovement: true });
         if (res && typeof res.catch === 'function') {
-          res.catch(() => {});
+          res.catch(() => {
+            try {
+              const fallback = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
+              if (fallback && typeof fallback.catch === 'function') fallback.catch(() => {});
+            } catch {
+              // Ignore fallback rejection
+            }
+          });
         }
       } catch {
-        // Ignore browser pointer lock rejection
+        try {
+          canvas.requestPointerLock();
+        } catch {
+          // Ignore browser pointer lock rejection
+        }
       }
     }
   }
