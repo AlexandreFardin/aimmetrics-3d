@@ -21,8 +21,6 @@ import {
   MODE_DEFINITIONS,
   SensGamePreset,
   TrainerSettings,
-  WEAPON_PROFILES,
-  WeaponId,
 } from '../types';
 
 interface StartOverlayProps {
@@ -41,7 +39,6 @@ interface StartOverlayProps {
 }
 
 const CROSSHAIR_COLORS = ['#22ff88', '#00e5ff', '#ff7a18', '#ffffff', '#ff3b6b'];
-const WEAPONS: WeaponId[] = ['taurus', 'usp-s', 'pistol', 'akm'];
 const GAME_PRESETS: Array<{ id: SensGamePreset; label: string; min: number; max: number; step: number }> = [
   { id: 'cs2', label: 'CS2 / Apex', min: 0.2, max: 4.5, step: 0.05 },
   { id: 'valorant', label: 'Valorant', min: 0.08, max: 1.5, step: 0.01 },
@@ -139,35 +136,6 @@ export const StartOverlay: React.FC<StartOverlayProps> = ({
             </div>
           </button>
         )}
-
-        {/* 3D Weapon Arsenal Selector */}
-        <div className="field">
-          <label>
-            Arma 3D (troque em jogo com 1 / 2 / 3 / 4)
-            <span>{WEAPON_PROFILES[settings.weapon].name}</span>
-          </label>
-          <div className="weapon-grid">
-            {WEAPONS.map((wId) => {
-              const p = WEAPON_PROFILES[wId];
-              const active = settings.weapon === wId;
-              return (
-                <button
-                  key={wId}
-                  className={`weapon-card ${active ? 'active' : ''}`}
-                  onClick={() => update('weapon', wId)}
-                >
-                  <div className="weapon-card-top">
-                    <span className="weapon-card-title">{p.name}</span>
-                    <span className="keycap" style={{ minWidth: 18, height: 18, fontSize: 10 }}>
-                      {p.keybind}
-                    </span>
-                  </div>
-                  <span className="weapon-card-sub">{p.subtitle}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         <div className="settings-grid">
           <div className="field">

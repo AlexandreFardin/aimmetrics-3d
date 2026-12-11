@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { WEAPON_PROFILES, WeaponId } from '../types';
@@ -42,7 +41,6 @@ export class WeaponSystem {
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private holder = new THREE.Group();
-  private loader = new GLTFLoader();
 
   private rigs: Partial<Record<WeaponId, WeaponRig>> = {};
   private gloveMounts: THREE.Group[] = [];
@@ -326,110 +324,6 @@ export class WeaponSystem {
       },
       undefined,
       (err) => console.warn('Falha ao carregar pistol_tauros.stl:', err)
-    );
-
-    // 1. Load textured tactical pistol (with removable silencer for USP-S vs Pistol)
-    this.loader.load(
-      `${import.meta.env.BASE_URL}models/pistol.glb`,
-      (gltf) => {
-        // Variant A: USP-S / Ghost (with silencer)
-        const uspScene = gltf.scene.clone(true);
-        this.stripNonRenderables(uspScene);
-        uspScene.scale.setScalar(1.32);
-        uspScene.rotation.set(0.02, 0.07, 0);
-        const uspRoot = new THREE.Group();
-        uspRoot.add(uspScene);
-        const uspArm = this.buildTacticalPistolArm();
-        uspArm.position.set(0.015, -0.01, 0.04);
-        uspRoot.add(uspArm);
-
-        this.rigs['usp-s'] = {
-          root: uspRoot,
-          basePos: new THREE.Vector3(0.28, -0.25, -0.52),
-          baseRot: new THREE.Euler(0.02, 0.04, 0),
-          muzzleLocal: new THREE.Vector3(-0.02, 0.095, -0.44),
-          ejectLocal: new THREE.Vector3(0.055, 0.09, -0.02),
-        };
-        this.holder.add(uspRoot);
-
-        // Variant B: Unsilenced Tactical Pistol (silencer removed)
-        const pistolScene = gltf.scene.clone(true);
-        this.stripNonRenderables(pistolScene);
-        const silencer = pistolScene.getObjectByName('silencer');
-        if (silencer) silencer.visible = false;
-        pistolScene.scale.setScalar(1.38);
-        pistolScene.rotation.set(0.02, 0.07, 0);
-        const pistolRoot = new THREE.Group();
-        pistolRoot.add(pistolScene);
-        const pistolArm = this.buildTacticalPistolArm();
-        pistolArm.position.set(0.015, -0.01, 0.04);
-        pistolRoot.add(pistolArm);
-
-        this.rigs['pistol'] = {
-          root: pistolRoot,
-          basePos: new THREE.Vector3(0.28, -0.25, -0.52),
-          baseRot: new THREE.Euler(0.02, 0.04, 0),
-          muzzleLocal: new THREE.Vector3(-0.01, 0.095, -0.25),
-          ejectLocal: new THREE.Vector3(0.055, 0.09, -0.02),
-        };
-        this.holder.add(pistolRoot);
-
-        this.applyActiveWeaponVisibility();
-      },
-      undefined,
-      (err) => {
-        console.warn('Falha ao carregar pistol.glb:', err);
-      }
-    );
-
-    // 2. Load animated FPS Hands + AKM Rifle rig
-    this.loader.load(
-      `${import.meta.env.BASE_URL}models/akm_rig.glb`,
-      (gltf) => {
-        const akmScene = gltf.scene;
-        this.stripNonRenderables(akmScene);
-        akmScene.scale.set(0.066, 0.066, 0.066);
-        akmScene.rotation.set(0, Math.PI / 2, 0);
-
-        const akmRoot = new THREE.Group();
-        akmRoot.add(akmScene);
-
-        const mixer = new THREE.AnimationMixer(akmScene);
-        let idleAction: THREE.AnimationAction | undefined;
-        let shootAction: THREE.AnimationAction | undefined;
-
-        for (const clip of gltf.animations) {
-          const action = mixer.clipAction(clip);
-          if (clip.name.toLowerCase().includes('idle')) {
-            idleAction = action;
-            action.setLoop(THREE.LoopRepeat, Infinity);
-            action.play();
-          } else if (clip.name.toLowerCase().includes('shoot')) {
-            shootAction = action;
-            action.setLoop(THREE.LoopOnce, 1);
-            action.clampWhenFinished = false;
-            action.timeScale = 1.75;
-          }
-        }
-
-        this.rigs['akm'] = {
-          root: akmRoot,
-          basePos: new THREE.Vector3(0.085, -0.275, -0.44),
-          baseRot: new THREE.Euler(0.01, 0.03, 0),
-          muzzleLocal: new THREE.Vector3(0.095, -0.005, -0.45),
-          ejectLocal: new THREE.Vector3(0.135, 0.02, -0.15),
-          mixer,
-          idleAction,
-          shootAction,
-        };
-        this.holder.add(akmRoot);
-
-        this.applyActiveWeaponVisibility();
-      },
-      undefined,
-      (err) => {
-        console.warn('Falha ao carregar akm_rig.glb:', err);
-      }
     );
   }
 

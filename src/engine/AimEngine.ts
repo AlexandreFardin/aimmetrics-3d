@@ -1031,14 +1031,6 @@ export class AimEngine {
     if ((key === 'r' || key === 'y') && (this.phase === 'playing' || this.phase === 'paused')) {
       e.preventDefault();
       this.quickRestart();
-      return;
-    }
-
-    if (this.phase === 'playing') {
-      if (key === '1') this.switchWeapon('taurus');
-      else if (key === '2') this.switchWeapon('usp-s');
-      else if (key === '3') this.switchWeapon('pistol');
-      else if (key === '4') this.switchWeapon('akm');
     }
   };
 

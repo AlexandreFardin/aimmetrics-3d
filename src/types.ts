@@ -146,7 +146,7 @@ export const BATTERY_MODE_ORDER: GameModeId[] = [
   'moving-tiles',
 ];
 
-export type WeaponId = 'taurus' | 'usp-s' | 'pistol' | 'akm';
+export type WeaponId = 'taurus';
 
 export type SensGamePreset = 'cs2' | 'valorant' | 'overwatch';
 
@@ -175,7 +175,7 @@ export const WEAPON_PROFILES: Record<WeaponId, WeaponProfile> = {
   taurus: {
     id: 'taurus',
     name: 'TAURUS PT',
-    subtitle: 'Seu modelo 3D • Som real',
+    subtitle: 'Modelo 3D • Som real',
     keybind: '1',
     recoilZ: 0.06,
     recoilPitch: 0.165,
@@ -184,48 +184,6 @@ export const WEAPON_PROFILES: Record<WeaponId, WeaponProfile> = {
     crosshairBloomPx: 5,
     tracerColor: 0xffd266,
     flashScale: 1.05,
-    ejectBrass: true,
-  },
-  'usp-s': {
-    id: 'usp-s',
-    name: 'USP-S / GHOST',
-    subtitle: 'Silenciada • Ultra precisa',
-    keybind: '2',
-    recoilZ: 0.042,
-    recoilPitch: 0.11,
-    recoilRoll: 0.035,
-    fovKick: 0.55,
-    crosshairBloomPx: 3.5,
-    tracerColor: 0x9be7ff,
-    flashScale: 0.55,
-    ejectBrass: true,
-  },
-  pistol: {
-    id: 'pistol',
-    name: 'PISTOLA TÁTICA',
-    subtitle: 'Semi-auto • Estalo seco',
-    keybind: '3',
-    recoilZ: 0.062,
-    recoilPitch: 0.17,
-    recoilRoll: 0.055,
-    fovKick: 0.9,
-    crosshairBloomPx: 5,
-    tracerColor: 0xffd266,
-    flashScale: 1.0,
-    ejectBrass: true,
-  },
-  akm: {
-    id: 'akm',
-    name: 'AKM / VANDAL',
-    subtitle: 'Rifle FPS c/ mãos • Alto impacto',
-    keybind: '4',
-    recoilZ: 0.078,
-    recoilPitch: 0.14,
-    recoilRoll: 0.048,
-    fovKick: 1.25,
-    crosshairBloomPx: 6.5,
-    tracerColor: 0xffaa33,
-    flashScale: 1.35,
     ejectBrass: true,
   },
 };

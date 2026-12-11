@@ -5,7 +5,6 @@ import {
   MODE_DEFINITIONS,
   TrainerSettings,
   WEAPON_PROFILES,
-  WeaponId,
 } from '../types';
 
 interface HUDProps {
@@ -20,8 +19,6 @@ function formatTimer(seconds: number): string {
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
-
-const WEAPON_LIST: WeaponId[] = ['taurus', 'usp-s', 'pistol', 'akm'];
 
 export const HUD: React.FC<HUDProps> = ({ hud, settings, batteryProgress }) => {
   const [ringClass, setRingClass] = useState('');
@@ -162,30 +159,11 @@ export const HUD: React.FC<HUDProps> = ({ hud, settings, batteryProgress }) => {
         <div className="hud-score-label">ACERTOS</div>
       </div>
 
-      {/* Bottom Right Hotkeys & Arsenal */}
+      {/* Bottom Right Hotkeys & Weapon */}
       <div className="hud-bottom-right">
         <div className="hud-hotkey">
           <span>QUICK RESTART</span>
           <span className="keycap">R</span>
-        </div>
-        <div className="hud-hotkey" style={{ gap: 5 }}>
-          {WEAPON_LIST.map((w) => {
-            const p = WEAPON_PROFILES[w];
-            const active = hud.weapon === w;
-            return (
-              <span
-                key={w}
-                className="keycap"
-                style={{
-                  borderColor: active ? '#ff9424' : undefined,
-                  color: active ? '#ffbe66' : 'rgba(220,232,250,0.55)',
-                  background: active ? 'rgba(255,122,24,0.22)' : undefined,
-                }}
-              >
-                {p.keybind}
-              </span>
-            );
-          })}
         </div>
         <div className="hud-weapon-badge">
           <span className="hud-weapon-name">{activeWeaponProfile.name}</span>

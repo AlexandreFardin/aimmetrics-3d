@@ -36,7 +36,7 @@ function loadSettings(): TrainerSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw), weapon: 'taurus' };
   } catch {
     return DEFAULT_SETTINGS;
   }

@@ -163,7 +163,7 @@ export class AudioSynth {
     if (!ctx || !this.noiseBuffer) return;
 
     // Use the user's real uploaded gunshot sample for Taurus PT!
-    if (weapon === 'taurus' && this.playRealTaurusSample(ctx)) {
+    if (this.playRealTaurusSample(ctx)) {
       return;
     }
 
@@ -176,94 +176,7 @@ export class AudioSynth {
     shaper.connect(masterGain);
     masterGain.connect(ctx.destination);
 
-    if (weapon === 'usp-s') {
-      masterGain.gain.setValueAtTime(0.34, now);
-
-      const puffSrc = ctx.createBufferSource();
-      puffSrc.buffer = this.noiseBuffer;
-      const puffFilter = ctx.createBiquadFilter();
-      puffFilter.type = 'bandpass';
-      puffFilter.frequency.setValueAtTime(3400 * jitter, now);
-      puffFilter.frequency.exponentialRampToValueAtTime(1100, now + 0.055);
-      puffFilter.Q.setValueAtTime(1.4, now);
-      const puffGain = ctx.createGain();
-      puffGain.gain.setValueAtTime(0.001, now);
-      puffGain.gain.linearRampToValueAtTime(0.95, now + 0.002);
-      puffGain.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
-      puffSrc.connect(puffFilter);
-      puffFilter.connect(puffGain);
-      puffGain.connect(shaper);
-      puffSrc.start(now);
-      puffSrc.stop(now + 0.075);
-
-      const thump = ctx.createOscillator();
-      const thumpGain = ctx.createGain();
-      thump.type = 'sine';
-      thump.frequency.setValueAtTime(240 * jitter, now);
-      thump.frequency.exponentialRampToValueAtTime(68, now + 0.048);
-      thumpGain.gain.setValueAtTime(0.65, now);
-      thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      thump.connect(thumpGain);
-      thumpGain.connect(shaper);
-      thump.start(now);
-      thump.stop(now + 0.06);
-
-      this.playMetallicClick(ctx, masterGain, now + 0.012, 4200, 0.24);
-      return;
-    }
-
-    if (weapon === 'akm') {
-      masterGain.gain.setValueAtTime(0.48, now);
-
-      const sub = ctx.createOscillator();
-      const subGain = ctx.createGain();
-      sub.type = 'triangle';
-      sub.frequency.setValueAtTime(165 * jitter, now);
-      sub.frequency.exponentialRampToValueAtTime(34, now + 0.11);
-      subGain.gain.setValueAtTime(1.15, now);
-      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
-      sub.connect(subGain);
-      subGain.connect(shaper);
-      sub.start(now);
-      sub.stop(now + 0.13);
-
-      const crackSrc = ctx.createBufferSource();
-      crackSrc.buffer = this.noiseBuffer;
-      const crackFilter = ctx.createBiquadFilter();
-      crackFilter.type = 'bandpass';
-      crackFilter.frequency.setValueAtTime(2700 * jitter, now);
-      crackFilter.frequency.exponentialRampToValueAtTime(420, now + 0.13);
-      crackFilter.Q.setValueAtTime(0.65, now);
-      const crackGain = ctx.createGain();
-      crackGain.gain.setValueAtTime(0.001, now);
-      crackGain.gain.linearRampToValueAtTime(1.1, now + 0.002);
-      crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.155);
-      crackSrc.connect(crackFilter);
-      crackFilter.connect(crackGain);
-      crackGain.connect(shaper);
-      crackSrc.start(now);
-      crackSrc.stop(now + 0.165);
-
-      this.playMetallicClick(ctx, masterGain, now + 0.018, 3100, 0.32);
-
-      const tailSrc = ctx.createBufferSource();
-      tailSrc.buffer = this.noiseBuffer;
-      const tailFilter = ctx.createBiquadFilter();
-      tailFilter.type = 'lowpass';
-      tailFilter.frequency.setValueAtTime(1050, now + 0.02);
-      tailFilter.frequency.exponentialRampToValueAtTime(220, now + 0.28);
-      const tailGain = ctx.createGain();
-      tailGain.gain.setValueAtTime(0.28, now + 0.015);
-      tailGain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
-      tailSrc.connect(tailFilter);
-      tailFilter.connect(tailGain);
-      tailGain.connect(masterGain);
-      tailSrc.start(now + 0.01);
-      tailSrc.stop(now + 0.3);
-      return;
-    }
-
-    // Tactical Pistol fallback / slot 3
+    // Fallback synthesized pistol shot if MP3 is still decoding
     masterGain.gain.setValueAtTime(0.42, now);
 
     const punchOsc = ctx.createOscillator();
