@@ -37,7 +37,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     activeTargets: 3,
     playAreaSize: 4.6,
     tileGapFactor: 0.86,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'large-tiles': {
     id: 'large-tiles',
@@ -50,7 +50,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     activeTargets: 3,
     playAreaSize: 4.8,
     tileGapFactor: 0.88,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'small-tiles': {
     id: 'small-tiles',
@@ -63,7 +63,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     activeTargets: 3,
     playAreaSize: 4.6,
     tileGapFactor: 0.72,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'many-targets': {
     id: 'many-targets',
@@ -76,7 +76,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     activeTargets: 6,
     playAreaSize: 4.8,
     tileGapFactor: 0.84,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'single-target': {
     id: 'single-target',
@@ -89,7 +89,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     activeTargets: 1,
     playAreaSize: 4.8,
     tileGapFactor: 0.84,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'wide-spread': {
     id: 'wide-spread',
@@ -103,7 +103,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     playAreaSize: 5.85,
     tileGapFactor: 0.78,
     minSpawnDistanceCells: 2.3,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'center-return': {
     id: 'center-return',
@@ -117,7 +117,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     playAreaSize: 5.4,
     tileGapFactor: 0.8,
     centerReturn: true,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
   'moving-tiles': {
     id: 'moving-tiles',
@@ -131,7 +131,7 @@ export const MODE_DEFINITIONS: Record<GameModeId, ModeDefinition> = {
     playAreaSize: 5.2,
     tileGapFactor: 0.82,
     movingSpeed: 1.45,
-    defaultDurationSec: 20,
+    defaultDurationSec: 30,
   },
 };
 

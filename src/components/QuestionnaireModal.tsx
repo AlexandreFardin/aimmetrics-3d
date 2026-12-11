@@ -78,7 +78,7 @@ export const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({
     initialProfile?.caffeineLast4h || false
   );
   const [notes, setNotes] = useState(initialProfile?.notes || '');
-  const [durationPerMode, setDurationPerMode] = useState(defaultDurationPerMode);
+  const durationPerMode = 30;
 
   const toggleGenre = (genre: string) => {
     setGameGenres((prev) =>
@@ -417,18 +417,20 @@ export const QuestionnaireModal: React.FC<QuestionnaireModalProps> = ({
             </div>
 
             <div className="field">
-              <label>Duração por Modo</label>
-              <div className="segmented">
-                {[15, 20, 30].map((d) => (
-                  <button
-                    type="button"
-                    key={d}
-                    className={durationPerMode === d ? 'active' : ''}
-                    onClick={() => setDurationPerMode(d)}
-                  >
-                    {d}s
-                  </button>
-                ))}
+              <label>
+                Duração por Modo <span>30s (fixo)</span>
+              </label>
+              <div
+                style={{
+                  background: 'rgba(34, 255, 136, 0.08)',
+                  border: '1px solid rgba(34, 255, 136, 0.3)',
+                  borderRadius: 8,
+                  padding: '8px 10px',
+                  fontSize: 12,
+                  color: '#bfead2',
+                }}
+              >
+                Padronizado em <strong>30s por modo</strong> ({BATTERY_MODE_ORDER.length} modos = 4 min)
               </div>
             </div>
 

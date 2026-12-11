@@ -366,7 +366,7 @@ export const App: React.FC = () => {
 
       {showQuestionnaire && (
         <QuestionnaireModal
-          defaultDurationPerMode={20}
+          defaultDurationPerMode={30}
           onStartBattery={handleStartStudyBattery}
           onClose={() => setShowQuestionnaire(false)}
         />
