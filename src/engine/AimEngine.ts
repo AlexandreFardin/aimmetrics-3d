@@ -889,12 +889,15 @@ export class AimEngine {
     // Ignore spurious browser lock-in deltas right after pointer lock engages
     if (now - this.pointerLockAcquiredAt < 90) return;
 
-    const dx = e.movementX || 0;
-    const dy = e.movementY || 0;
+    // Compensate for Chromium CSS-pixel Pointer Lock scaling on Windows 125%/150% displays
+    // so mouse movement matches native 1:1 Valorant / CS2 raw counts!
+    const dpr = window.devicePixelRatio || 1;
+    const dx = (e.movementX || 0) * dpr;
+    const dy = (e.movementY || 0) * dpr;
     if (dx === 0 && dy === 0) return;
 
-    // Only reject extreme OS/browser teleport glitches (>950 counts in one event), never real fast flicks!
-    if (Math.abs(dx) > 950 || Math.abs(dy) > 950) return;
+    // Only reject extreme OS/browser teleport glitches (>1200 counts in one event), never real fast flicks!
+    if (Math.abs(dx) > 1200 || Math.abs(dy) > 1200) return;
 
     const degPerCount = getDegPerCount(this.settings);
 

@@ -237,7 +237,7 @@ export const DEFAULT_SETTINGS: TrainerSettings = {
   duration: 30,
   gridSize: 4,
   activeTargets: 3,
-  sensitivity: 1.4,
+  sensitivity: 2.0,
   dpi: 800,
   fov: 71,
   showWeapon: true,
