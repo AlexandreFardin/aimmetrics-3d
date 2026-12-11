@@ -726,9 +726,10 @@ export class AimEngine {
     let vx = 0;
     let vy = 0;
     if (def.movingSpeed && def.movingSpeed > 0) {
-      const angle = Math.random() * Math.PI * 2;
-      vx = Math.cos(angle) * def.movingSpeed;
-      vy = Math.sin(angle) * def.movingSpeed * 0.7;
+      const dirX = Math.random() > 0.5 ? 1 : -1;
+      const dirY = Math.random() > 0.5 ? 1 : -1;
+      vx = dirX * def.movingSpeed * (0.75 + Math.random() * 0.45);
+      vy = dirY * def.movingSpeed * (0.35 + Math.random() * 0.45);
     }
 
     this.activeTiles.push({

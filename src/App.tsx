@@ -230,14 +230,26 @@ export const App: React.FC = () => {
     } catch {
       // Ignore storage errors
     }
-    engineRef.current?.updateSettings(next);
-    if (hud.phase === 'idle') {
-      setHud((h) => ({
-        ...h,
-        timeRemaining: next.duration,
-        weapon: next.weapon,
-        mode: next.mode,
-      }));
+
+    // If a Study Battery is currently running, keep the active battery mode & 30s duration intact!
+    const curBattery = batteryRef.current;
+    if (curBattery && curBattery.currentIndex < BATTERY_MODE_ORDER.length) {
+      const activeMode = BATTERY_MODE_ORDER[curBattery.currentIndex];
+      engineRef.current?.updateSettings({
+        ...next,
+        mode: activeMode,
+        duration: curBattery.durationPerMode,
+      });
+    } else {
+      engineRef.current?.updateSettings(next);
+      if (hud.phase === 'idle') {
+        setHud((h) => ({
+          ...h,
+          timeRemaining: next.duration,
+          weapon: next.weapon,
+          mode: next.mode,
+        }));
+      }
     }
   };
 
