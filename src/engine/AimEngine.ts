@@ -99,14 +99,39 @@ export class AimEngine {
   private sharedTileCoreMat = new THREE.MeshBasicMaterial({ color: 0xffdd55 });
   private sharedTileEdgeMat = new THREE.LineBasicMaterial({ color: 0xffbb44 });
 
-  // Impact & shatter effects
+  // Impact & shatter effects (shared materials to avoid GC/shader stutters)
   private particles: BurstParticle[] = [];
   private impacts: ImpactEffect[] = [];
   private particleGeo = new THREE.BoxGeometry(0.085, 0.085, 0.085);
   private sparkGeo = new THREE.BoxGeometry(0.035, 0.035, 0.14);
-  private ringGeo = new THREE.RingGeometry(0.14, 0.23, 28);
-  private missDotGeo = new THREE.CircleGeometry(0.055, 16);
-  private missScorchGeo = new THREE.CircleGeometry(0.11, 16);
+  private ringGeo = new THREE.RingGeometry(0.14, 0.23, 24);
+  private missDotGeo = new THREE.CircleGeometry(0.055, 14);
+  private missScorchGeo = new THREE.CircleGeometry(0.11, 14);
+  private hitParticleMat = new THREE.MeshBasicMaterial({ color: 0xff9b2e });
+  private bullseyeParticleMat = new THREE.MeshBasicMaterial({ color: 0x44ff99 });
+  private sparkMat = new THREE.MeshBasicMaterial({ color: 0xfff0b3 });
+  private missScorchMat = new THREE.MeshBasicMaterial({
+    color: 0x101520,
+    transparent: true,
+    opacity: 0.65,
+  });
+  private missDotMat = new THREE.MeshBasicMaterial({ color: 0xff6b82 });
+  private hitRingMat = new THREE.MeshBasicMaterial({
+    color: 0xffcc55,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  private bullseyeRingMat = new THREE.MeshBasicMaterial({
+    color: 0x22ff88,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
 
   // Loop & timing
   private rafId = 0;
@@ -125,12 +150,12 @@ export class AimEngine {
     this.telemetry = new TelemetryCollector(this.settings);
     this.audio.setEnabled(this.settings.soundEnabled);
 
-    // Renderer
+    // Renderer (capped DPR at 1.5 for rock-solid high FPS on all GPUs)
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.48;
@@ -271,27 +296,13 @@ export class AimEngine {
     const canvas = this.renderer.domElement;
     if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
       try {
-        // Request unadjustedMovement (raw mouse input without OS acceleration) when supported
-        const req = canvas.requestPointerLock as unknown as (
-          opts?: { unadjustedMovement?: boolean }
-        ) => Promise<void> | undefined;
-        const res = req.call(canvas, { unadjustedMovement: true });
+        // Call synchronously inside user gesture so Chrome/Edge never rejects lock
+        const res = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
         if (res && typeof res.catch === 'function') {
-          res.catch(() => {
-            try {
-              const fallback = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
-              if (fallback && typeof fallback.catch === 'function') fallback.catch(() => {});
-            } catch {
-              // Ignore fallback rejection
-            }
-          });
+          res.catch(() => {});
         }
       } catch {
-        try {
-          canvas.requestPointerLock();
-        } catch {
-          // Ignore browser pointer lock rejection
-        }
+        // Ignore browser pointer lock rejection
       }
     }
   }
@@ -320,6 +331,13 @@ export class AimEngine {
     this.ringGeo.dispose();
     this.missDotGeo.dispose();
     this.missScorchGeo.dispose();
+    this.hitParticleMat.dispose();
+    this.bullseyeParticleMat.dispose();
+    this.sparkMat.dispose();
+    this.missScorchMat.dispose();
+    this.missDotMat.dispose();
+    this.hitRingMat.dispose();
+    this.bullseyeRingMat.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);
@@ -747,14 +765,7 @@ export class AimEngine {
   }
 
   private spawnHitShockwave(pos: THREE.Vector3, bullseye: boolean): void {
-    const mat = new THREE.MeshBasicMaterial({
-      color: bullseye ? 0x22ff88 : 0xffcc55,
-      transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
+    const mat = bullseye ? this.bullseyeRingMat : this.hitRingMat;
     const mesh = new THREE.Mesh(this.ringGeo, mat);
     mesh.position.set(pos.x, pos.y, WALL_Z + 0.16);
     this.scene.add(mesh);
@@ -762,53 +773,36 @@ export class AimEngine {
       mesh,
       mat,
       life: 0,
-      maxLife: 0.17,
+      maxLife: 0.14,
       growSpeed: 10.5,
     });
   }
 
   private spawnMissMark(pos: THREE.Vector3): void {
-    // Dark scorch halo + hot spark center (CS2 wall bullet-hole feel)
-    const scorchMat = new THREE.MeshBasicMaterial({
-      color: 0x101520,
-      transparent: true,
-      opacity: 0.72,
-    });
-    const scorch = new THREE.Mesh(this.missScorchGeo, scorchMat);
+    const scorch = new THREE.Mesh(this.missScorchGeo, this.missScorchMat);
     scorch.position.set(pos.x, pos.y, WALL_Z + 0.03);
     this.scene.add(scorch);
     this.impacts.push({
       mesh: scorch,
-      mat: scorchMat,
+      mat: this.missScorchMat,
       life: 0,
-      maxLife: 1.4,
+      maxLife: 1.1,
       growSpeed: 0,
     });
 
-    const dotMat = new THREE.MeshBasicMaterial({
-      color: 0xff6b82,
-      transparent: true,
-      opacity: 0.92,
-    });
-    const dot = new THREE.Mesh(this.missDotGeo, dotMat);
+    const dot = new THREE.Mesh(this.missDotGeo, this.missDotMat);
     dot.position.set(pos.x, pos.y, WALL_Z + 0.045);
     this.scene.add(dot);
     this.impacts.push({
       mesh: dot,
-      mat: dotMat,
+      mat: this.missDotMat,
       life: 0,
-      maxLife: 0.35,
-      growSpeed: 0.6,
+      maxLife: 0.28,
+      growSpeed: 0.5,
     });
 
-    // Small directional impact sparks bouncing off wall
-    for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: 0xffd580,
-        transparent: true,
-        opacity: 0.9,
-      });
-      const mesh = new THREE.Mesh(this.sparkGeo, mat);
+    for (let i = 0; i < 3; i++) {
+      const mesh = new THREE.Mesh(this.sparkGeo, this.sparkMat);
       mesh.position.set(pos.x, pos.y, WALL_Z + 0.06);
       const velocity = new THREE.Vector3(
         (Math.random() - 0.5) * 3.8,
@@ -821,21 +815,19 @@ export class AimEngine {
         velocity,
         rotVel: new THREE.Vector3(10, 10, 10),
         life: 0,
-        maxLife: 0.16,
+        maxLife: 0.15,
       });
     }
   }
 
   private spawnHitBurst(pos: THREE.Vector3, bullseye: boolean): void {
-    const color = bullseye ? 0x44ff99 : 0xff9b2e;
-    for (let i = 0; i < 10; i++) {
-      const isSpark = i >= 6;
-      const mat = new THREE.MeshBasicMaterial({
-        color: isSpark ? 0xfff0b3 : color,
-        transparent: true,
-        opacity: 0.96,
-      });
-      const mesh = new THREE.Mesh(isSpark ? this.sparkGeo : this.particleGeo, mat);
+    const baseMat = bullseye ? this.bullseyeParticleMat : this.hitParticleMat;
+    for (let i = 0; i < 7; i++) {
+      const isSpark = i >= 5;
+      const mesh = new THREE.Mesh(
+        isSpark ? this.sparkGeo : this.particleGeo,
+        isSpark ? this.sparkMat : baseMat
+      );
       mesh.position.copy(pos);
       const velocity = new THREE.Vector3(
         (Math.random() - 0.5) * 6.2,
@@ -853,9 +845,23 @@ export class AimEngine {
         velocity,
         rotVel,
         life: 0,
-        maxLife: 0.2 + Math.random() * 0.11,
+        maxLife: 0.19 + Math.random() * 0.09,
       });
     }
+  }
+
+  /** Zero-allocation fast trig aim point on the arena wall (used at 1000Hz in mousemove) */
+  private getWallAimPointFast(): { wallX: number; wallY: number } {
+    const yawRad = THREE.MathUtils.degToRad(this.yawDeg);
+    const pitchRad = THREE.MathUtils.degToRad(this.pitchDeg);
+    const dist = Math.abs(WALL_Z);
+    const cosYaw = Math.max(Math.cos(yawRad), 0.15);
+    const wx = -Math.tan(yawRad) * dist;
+    const wy = (Math.tan(pitchRad) * dist) / cosYaw;
+    return {
+      wallX: wx / (ARENA_SIZE / 2),
+      wallY: wy / (ARENA_SIZE / 2),
+    };
   }
 
   private getWallAimPoint(): { wallX: number; wallY: number; worldPoint: THREE.Vector3 } {
@@ -887,8 +893,8 @@ export class AimEngine {
     const dy = e.movementY || 0;
     if (dx === 0 && dy === 0) return;
 
-    // Filter out Chrome/Windows Pointer Lock glitch spikes (teleport jumps)
-    if (Math.abs(dx) > 220 || Math.abs(dy) > 220) return;
+    // Only reject extreme OS/browser teleport glitches (>950 counts in one event), never real fast flicks!
+    if (Math.abs(dx) > 950 || Math.abs(dy) > 950) return;
 
     const degPerCount = getDegPerCount(this.settings);
 
@@ -900,7 +906,7 @@ export class AimEngine {
     this.weapons.addSway(dx, dy);
 
     this.applyCameraRotation();
-    const { wallX, wallY } = this.getWallAimPoint();
+    const { wallX, wallY } = this.getWallAimPointFast();
     this.telemetry.recordMouseMove(
       now,
       dx,
@@ -1131,7 +1137,7 @@ export class AimEngine {
       const elapsed = this.getElapsedPlayingSec(now);
       if (elapsed >= this.settings.duration) {
         this.finishRound();
-      } else if (now - this.lastHudPushTime >= 50) {
+      } else if (now - this.lastHudPushTime >= 100) {
         this.lastHudPushTime = now;
         this.pushHudState();
       }
@@ -1179,30 +1185,24 @@ export class AimEngine {
       }
     }
 
-    // Update shockwave rings & miss decals
+    // Update shockwave rings & miss decals (shared materials — do NOT dispose per instance!)
     for (let i = this.impacts.length - 1; i >= 0; i--) {
       const imp = this.impacts[i];
       imp.life += dt;
       if (imp.life >= imp.maxLife) {
         this.scene.remove(imp.mesh);
-        imp.mat.dispose();
         this.impacts.splice(i, 1);
-      } else {
-        const t = imp.life / imp.maxLife;
-        imp.mat.opacity = (imp.growSpeed === 0 ? 0.72 : 0.92) * (1 - t);
-        if (imp.growSpeed > 0) {
-          imp.mesh.scale.setScalar(1 + imp.life * imp.growSpeed);
-        }
+      } else if (imp.growSpeed > 0) {
+        imp.mesh.scale.setScalar(1 + imp.life * imp.growSpeed);
       }
     }
 
-    // Update shatter & spark particles
+    // Update shatter & spark particles (shared materials — zero GC!)
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life += dt;
       if (p.life >= p.maxLife) {
         this.scene.remove(p.mesh);
-        (p.mesh.material as THREE.Material).dispose();
         this.particles.splice(i, 1);
       } else {
         p.mesh.position.addScaledVector(p.velocity, dt);
@@ -1211,7 +1211,6 @@ export class AimEngine {
         p.mesh.rotation.y += p.rotVel.y * dt;
         p.mesh.rotation.z += p.rotVel.z * dt;
         const alpha = 1 - p.life / p.maxLife;
-        (p.mesh.material as THREE.MeshBasicMaterial).opacity = alpha;
         p.mesh.scale.setScalar(alpha);
       }
     }

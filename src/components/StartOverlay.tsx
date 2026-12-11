@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Crosshair,
   Play,
@@ -59,6 +59,19 @@ export const StartOverlay: React.FC<StartOverlayProps> = ({
   onOpenLastDataset,
   onOpenSensFinder,
 }) => {
+  const [pauseGuard, setPauseGuard] = useState(phase === 'paused');
+  const [showPausedSettings, setShowPausedSettings] = useState(false);
+
+  useEffect(() => {
+    if (phase === 'paused') {
+      setShowPausedSettings(false);
+      setPauseGuard(true);
+      const t = window.setTimeout(() => setPauseGuard(false), 650);
+      return () => window.clearTimeout(t);
+    }
+    setPauseGuard(false);
+  }, [phase]);
+
   const cmPer360 = getCmPer360(settings).toFixed(1);
   const activeGame =
     GAME_PRESETS.find((g) => g.id === settings.sensGame) || GAME_PRESETS[0];
@@ -83,6 +96,54 @@ export const StartOverlay: React.FC<StartOverlayProps> = ({
     );
     onChangeSettings({ ...settings, sensGame: gameId, sensitivity: clamped });
   };
+
+  if (phase === 'paused' && !showPausedSettings) {
+    return (
+      <div className="overlay-backdrop">
+        <div
+          className="start-card"
+          style={{
+            maxWidth: 440,
+            pointerEvents: pauseGuard ? 'none' : 'auto',
+            opacity: pauseGuard ? 0.92 : 1,
+          }}
+        >
+          <div className="brand-header">
+            <span className="mode-badge">
+              <Crosshair size={13} />
+              Treino Pausado
+            </span>
+            {pauseGuard && <span className="guard-pill">Aguarde...</span>}
+          </div>
+          <p className="start-subtitle">
+            Sua sensibilidade está travada em{' '}
+            <strong>
+              {settings.sensitivity.toFixed(2)} ({settings.sensGame.toUpperCase()} •{' '}
+              {cmPer360} cm/360°)
+            </strong>
+            . Clique em Continuar para travar o mouse novamente na arena.
+          </p>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="btn-primary" onClick={onResume}>
+              <Play size={16} />
+              Continuar
+            </button>
+            <button className="btn-secondary" onClick={onRestart}>
+              <RotateCcw size={16} />
+              Reiniciar (R)
+            </button>
+          </div>
+          <button
+            className="btn-secondary"
+            style={{ width: '100%', fontSize: 12 }}
+            onClick={() => setShowPausedSettings(true)}
+          >
+            Ajustar Sensibilidade / Configurações
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="overlay-backdrop">
@@ -189,16 +250,32 @@ export const StartOverlay: React.FC<StartOverlayProps> = ({
 
           <div className="field">
             <label>
-              Sensibilidade ({activeGame.label}) <span>{settings.sensitivity.toFixed(2)}</span>
+              Sensibilidade ({activeGame.label}) <span>{settings.sensitivity.toFixed(3)}</span>
             </label>
-            <input
-              type="range"
-              min={activeGame.min}
-              max={activeGame.max}
-              step={activeGame.step}
-              value={settings.sensitivity}
-              onChange={(e) => update('sensitivity', parseFloat(e.target.value))}
-            />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="range"
+                min={activeGame.min}
+                max={activeGame.max}
+                step={activeGame.step}
+                value={settings.sensitivity}
+                onChange={(e) => update('sensitivity', parseFloat(e.target.value))}
+                style={{ flex: 1 }}
+              />
+              <input
+                type="number"
+                min={0.01}
+                max={20}
+                step={0.01}
+                value={settings.sensitivity}
+                onChange={(e) => {
+                  const v = parseFloat(e.target.value);
+                  if (!Number.isNaN(v) && v > 0) update('sensitivity', v);
+                }}
+                style={{ width: 76 }}
+                aria-label="Sensibilidade exata"
+              />
+            </div>
           </div>
 
           <div className="field">

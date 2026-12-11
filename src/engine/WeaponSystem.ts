@@ -298,7 +298,7 @@ export class WeaponSystem {
           color: 0x2d3646,
           metalness: 0.76,
           roughness: 0.34,
-          side: THREE.DoubleSide,
+          side: THREE.FrontSide,
         });
 
         const mesh = new THREE.Mesh(geometry, gunmetalMat);
